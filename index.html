@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Operative With Boss - 150 Ultimate Questions</title>
+    <style>
+        /* --- FONTS & BASICS --- */
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Poppins:wght@300;400;600;800&display=swap');
+
+        :root {
+            --bg-dark: #0f1014;
+            --card-bg: #1b1d26;
+            --primary: #7c4dff;
+            --primary-glow: rgba(124, 77, 255, 0.4);
+            --secondary: #00e5ff;
+            --success: #00e676;
+            --error: #ff1744;
+            --text-main: #ffffff;
+            --text-muted: #b0b3b8;
+            --gradient-bg: linear-gradient(135deg, #0f1014 0%, #1a1c29 100%);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--gradient-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- HEADER --- */
+        header { text-align: center; padding: 20px 10px; animation: fadeIn 0.8s ease-out; }
+        h1 {
+            font-family: 'Cairo', sans-serif;
+            font-size: 2.2rem; font-weight: 900; text-transform: uppercase;
+            background: linear-gradient(to right, var(--secondary), var(--primary));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            text-shadow: 0 0 30px var(--primary-glow);
+        }
+        .subtitle { font-size: 0.9rem; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 5px; }
+
+        /* --- CONTAINER --- */
+        .app-container { width: 100%; max-width: 1000px; margin: 0 auto; padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .screen { display: none; width: 100%; animation: slideUp 0.5s ease-out; }
+        .screen.active { display: block; }
+
+        /* --- HOME GRID --- */
+        .menu-grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 20px; }
+        @media (min-width: 768px) { .menu-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .menu-card {
+            background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px; padding: 30px 20px; text-align: center; cursor: pointer;
+            transition: all 0.3s; position: relative; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        .menu-card:hover { transform: translateY(-5px) scale(1.02); border-color: var(--primary); box-shadow: 0 15px 30px var(--primary-glow); }
+        .menu-card.grand-exam { grid-column: 1 / -1; background: linear-gradient(135deg, rgba(124, 77, 255, 0.1), rgba(0, 0, 0, 0)); border: 2px solid var(--primary); }
+        
+        .resume-badge {
+            position: absolute; top: 10px; right: 10px;
+            background: var(--success); color: #000; font-size: 0.7rem; font-weight: bold;
+            padding: 2px 8px; border-radius: 10px; display: none;
+        }
+        .menu-card.in-progress .resume-badge { display: block; }
+
+        .menu-card h3 { font-family: 'Cairo', sans-serif; font-size: 1.4rem; margin-bottom: 10px; color: var(--text-main); }
+        .icon-large { font-size: 2.5rem; margin-bottom: 15px; display: block; color: var(--secondary); }
+
+        /* --- QUIZ UI --- */
+        .quiz-card {
+            background: var(--card-bg); border-radius: 24px; padding: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.05);
+            position: relative; overflow: hidden;
+        }
+        .timer-track { position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: rgba(255,255,255,0.1); }
+        .timer-fill { height: 100%; background: var(--secondary); width: 100%; transition: width 1s linear; }
+        .timer-fill.warning { background: var(--error); }
+
+        .stats-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; margin-top: 10px; font-size: 0.9rem; font-weight: 600; }
+        .tag { background: rgba(255,255,255,0.08); padding: 5px 12px; border-radius: 8px; color: var(--secondary); border: 1px solid rgba(0, 229, 255, 0.2); }
+        
+        .question-text { font-size: 1.3rem; line-height: 1.5; margin-bottom: 25px; min-height: 80px; font-weight: 500; }
+        
+        .options-list { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        @media (min-width: 600px) { .options-list { grid-template-columns: 1fr 1fr; } }
+
+        .option-btn {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+            padding: 18px 20px; border-radius: 16px; color: var(--text-main); text-align: left;
+            font-size: 0.95rem; cursor: pointer; transition: all 0.2s; font-family: 'Poppins', sans-serif;
+            position: relative; overflow: hidden; line-height: 1.4;
+        }
+        .option-btn:hover:not(.disabled) { background: rgba(255,255,255,0.08); border-color: var(--primary); }
+        .option-btn.correct { background: rgba(0, 230, 118, 0.15); border-color: var(--success); color: var(--success); box-shadow: 0 0 15px rgba(0, 230, 118, 0.2); }
+        .option-btn.wrong { background: rgba(255, 23, 68, 0.15); border-color: var(--error); color: var(--error); opacity: 0.8; }
+        .option-btn.disabled { cursor: default; pointer-events: none; }
+
+        .footer-nav { margin-top: 25px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
+        .nav-btn { background: transparent; border: none; color: var(--text-muted); font-size: 1rem; cursor: pointer; padding: 10px 15px; border-radius: 8px; font-weight: 600; transition: 0.2s; }
+        .nav-btn:hover:not(:disabled) { color: var(--text-main); background: rgba(255,255,255,0.1); }
+        .next-btn { background: var(--primary); color: white; padding: 10px 25px; }
+        .next-btn:hover { background: #6200ea; }
+        .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* --- RESULT SCREEN --- */
+        .result-card { text-align: center; background: var(--card-bg); padding: 40px; border-radius: 24px; border: 1px solid var(--primary); box-shadow: 0 0 40px rgba(124, 77, 255, 0.2); }
+        .score-circle { width: 150px; height: 150px; border-radius: 50%; border: 8px solid var(--secondary); display: flex; align-items: center; justify-content: center; margin: 0 auto 30px; font-size: 3rem; font-weight: 800; color: var(--text-main); box-shadow: 0 0 20px rgba(0, 229, 255, 0.3); }
+        .home-btn { background: linear-gradient(90deg, var(--primary), #6200ea); color: white; border: none; padding: 15px 40px; font-size: 1.2rem; border-radius: 50px; cursor: pointer; font-weight: bold; margin-top: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.3); transition: transform 0.2s; }
+        .home-btn:active { transform: scale(0.95); }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        .shake-anim { animation: shake 0.4s ease-in-out; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Operative With Boss</h1>
+        <div class="subtitle">The Ultimate 150 Questions Bank</div>
+    </header>
+
+    <main class="app-container">
+        <!-- --- HOME SCREEN --- -->
+        <div id="home-screen" class="screen active">
+            <div class="menu-grid">
+                <!-- Lecture 1 -->
+                <div class="menu-card" id="card-lec1" onclick="startQuiz('lec1')">
+                    <span class="resume-badge">RESUME</span>
+                    <span class="icon-large">🦷</span>
+                    <h3>Lecture 1</h3>
+                    <p>Dental Amalgam<br>(50 Questions)</p>
+                </div>
+                <!-- Lecture 2 -->
+                <div class="menu-card" id="card-lec2" onclick="startQuiz('lec2')">
+                    <span class="resume-badge">RESUME</span>
+                    <span class="icon-large">🧱</span>
+                    <h3>Lecture 2</h3>
+                    <p>Bases & Liners<br>(50 Questions)</p>
+                </div>
+                <!-- Lecture 3 -->
+                <div class="menu-card" id="card-lec3" onclick="startQuiz('lec3')">
+                    <span class="resume-badge">RESUME</span>
+                    <span class="icon-large">💎</span>
+                    <h3>Lecture 3</h3>
+                    <p>Resin Composites<br>(50 Questions)</p>
+                </div>
+                <!-- Grand Exam -->
+                <div class="menu-card grand-exam" id="card-grand" onclick="startQuiz('grand')">
+                    <span class="resume-badge">RESUME</span>
+                    <span class="icon-large">🏆</span>
+                    <h3 style="color: var(--primary); font-size: 2rem;">THE GIANT EXAM</h3>
+                    <p>150 Ultimate Questions - Randomized</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- QUIZ SCREEN --- -->
+        <div id="quiz-screen" class="screen">
+            <div class="quiz-card">
+                <div class="timer-track">
+                    <div class="timer-fill" id="timer-bar"></div>
+                </div>
+
+                <div class="stats-row">
+                    <span class="tag" id="mode-badge">Mode</span>
+                    <span id="score-display" style="color: var(--success);">Score: 0</span>
+                </div>
+
+                <div class="stats-row" style="margin-bottom: 10px; color: var(--text-muted);">
+                    <span id="progress-text">Question 1 of 50</span>
+                </div>
+
+                <h2 class="question-text" id="q-text">Loading question...</h2>
+                
+                <div class="options-list" id="options-container">
+                    <!-- Buttons injected via JS -->
+                </div>
+
+                <div class="footer-nav">
+                    <button class="nav-btn" id="prev-btn" onclick="prevQuestion()" disabled>Previous</button>
+                    <button class="nav-btn next-btn" id="next-btn" onclick="nextQuestion()" disabled>Next</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- RESULT SCREEN --- -->
+        <div id="result-screen" class="screen">
+            <div class="result-card">
+                <h2>Exam Completed!</h2>
+                <p style="color: var(--text-muted); margin-top: 10px;">Here is your performance</p>
+                
+                <div class="score-circle">
+                    <span id="final-score">0%</span>
+                </div>
+                
+                <h3 id="result-msg" style="margin-bottom: 20px;">Good Job!</h3>
+                
+                <button class="home-btn" onclick="goHome()">Back to Home</button>
+            </div>
+        </div>
+
+    </main>
+
+<script>
+    /* ================= COMPLETE 150 QUESTIONS DATA ================= */
+    
+    // Helper to create object
+    const Q = (id, topic, q, opts, ansLetter) => {
+        let ansIndex = 0;
+        if(ansLetter === 'A') ansIndex = 0;
+        if(ansLetter === 'B') ansIndex = 1;
+        if(ansLetter === 'C') ansIndex = 2;
+        if(ansLetter === 'D') ansIndex = 3;
+        return { id, topic, q, options: opts, answer: ansIndex };
+    };
+
+    // --- DOCUMENT 1: DENTAL AMALGAM (50 Questions) ---
+    const amalgamData = [
+        Q(1, "Amalgam", "What is an amalgam?", ["An alloy of mercury with gold only", "An alloy of mercury with one or more other metals", "A pure form of mercury", "A ceramic material"], "B"),
+        Q(2, "Amalgam", "Which phase in low-copper amalgam is the most corrodible and has the highest creep?", ["γ (Ag₃Sn)", "γ₁ (Ag₂Hg₃)", "γ₂ (Sn₈Hg)", "η (Cu₆Sn₅)"], "C"),
+        Q(3, "Amalgam", "What is the main advantage of high-copper amalgam over low-copper amalgam?", ["Higher mercury content", "Elimination of the γ₂ phase", "Lower compressive strength", "Higher tarnish"], "B"),
+        Q(4, "Amalgam", "Excessive delayed expansion in amalgam occurs due to:", ["Using high-copper alloy", "Moisture contamination of zinc-containing alloy", "Too much mercury", "Under-trituration"], "B"),
+        Q(5, "Amalgam", "Which particle shape requires less mercury for mixing?", ["Lathe-cut", "Spherical", "Coarse-cut", "Irregular"], "B"),
+        Q(6, "Amalgam", "The ANSI/ADA minimum 1-hour compressive strength for amalgam is:", ["40 MPa", "80 MPa", "120 MPa", "250 MPa"], "B"),
+        Q(7, "Amalgam", "Which alloy has the highest creep value?", ["Unicompositional high copper", "Admixed high copper", "Lathe-cut low copper", "Spherical high copper"], "C"),
+        Q(8, "Amalgam", "The role of zinc in amalgam alloy is to act as a:", ["Strengthening agent", "Scavenger to prevent oxidation", "Coloring agent", "Mercury binder"], "B"),
+        Q(9, "Amalgam", "What is the main cause of galvanic corrosion in amalgam restorations?", ["Presence of zinc", "Dissimilar metals in contact with moisture", "High mercury content", "Over-trituration"], "B"),
+        Q(10, "Amalgam", "Which phase is the strongest in amalgam microstructure?", ["γ (unreacted Ag₃Sn)", "γ₁ (Ag₂Hg₃)", "γ₂ (Sn₈Hg)", "η (Cu₆Sn₅)"], "A"),
+        Q(11, "Amalgam", "What happens if excess mercury is used during trituration?", ["Increased unreacted γ phase", "Decreased γ₁ and γ₂ formation", "Weaker amalgam mass", "Increased strength"], "C"),
+        Q(12, "Amalgam", "The mercury hygiene procedure includes:", ["Using a vacuum cleaner for spills", "Storing mercury under sodium thiosulfate solution", "Direct skin contact", "Open storage of mercury"], "B"),
+        Q(13, "Amalgam", "Condensation of amalgam aims to:", ["Increase mercury content", "Produce a void-free restoration and reduce mercury", "Delay setting time", "Increase γ₂ phase"], "B"),
+        Q(14, "Amalgam", "Which statement about creep is correct?", ["Creep is desirable for marginal integrity", "ANSI/ADA allows maximum 3% creep", "Low-copper alloys have the lowest creep", "Creep is independent of mercury content"], "B"),
+        Q(15, "Amalgam", "In admixed high-copper amalgam, the η phase (Cu₆Sn₅) forms by reaction between:", ["γ₂ and Ag-Cu eutectic", "Mercury and silver", "Zinc and moisture", "γ₁ and tin"], "A"),
+        Q(16, "Amalgam", "Carving of amalgam should be done:", ["Immediately after condensation", "After initial setting", "24 hours after insertion", "Before condensation"], "B"),
+        Q(17, "Amalgam", "Which alloy is preferred when moisture contamination is expected (e.g., in children)?", ["Zinc-containing alloy", "High-copper zinc-containing alloy", "Zinc-free alloy", "Low-copper zinc-containing alloy"], "C"),
+        Q(18, "Amalgam", "The main disadvantage of amalgam related to aesthetics is:", ["High thermal conductivity", "Metallic color and tarnish", "Low compressive strength", "High solubility"], "B"),
+        Q(19, "Amalgam", "Trituration is the process of:", ["Packing amalgam into cavity", "Mixing mercury with alloy particles", "Carving the restoration", "Polishing the amalgam"], "B"),
+        Q(20, "Amalgam", "Over-trituration results in:", ["More voids", "Increased working time", "Decreased creep", "Slight increase in contraction"], "D"),
+        Q(21, "Amalgam", "Which of the following is a contraindication for amalgam?", ["Class I cavity in molar", "Core build-up", "Esthetic zone restoration", "Small posterior restoration"], "C"),
+        Q(22, "Amalgam", "The remaining unreacted particles in high-copper unicompositional amalgam are surrounded by:", ["γ₂ phase only", "Meshes and rods of η phase", "Pure mercury", "Zinc oxide"], "B"),
+        Q(23, "Amalgam", "Moisture contamination of zinc-free alloy causes:", ["Excessive delayed expansion", "Weak lamellated mass", "Higher creep", "Increased strength"], "B"),
+        Q(24, "Amalgam", "Which metal has the highest solubility in mercury?", ["Copper", "Silver", "Tin", "Gold"], "C"),
+        Q(25, "Amalgam", "Finishing and polishing of high-copper amalgam can begin after:", ["24 hours", "8-10 minutes", "1 week", "Immediately after carving"], "B"),
+        Q(26, "Amalgam", "The main purpose of a matrix band during amalgam restoration is to:", ["Provide thermal insulation", "Restore proximal contour and contact", "Increase mercury content", "Reduce creep"], "B"),
+        Q(27, "Amalgam", "Which statement about γ₁ phase is correct?", ["It is the most corrodible", "It is Ag₂Hg₃", "It is the weakest phase", "It forms only in low-copper alloys"], "B"),
+        Q(28, "Amalgam", "Hand condensation of spherical alloy particles requires:", ["Small diameter condenser with large force", "Large diameter condenser with less lateral force", "Mechanical vibration only", "No condensation"], "B"),
+        Q(29, "Amalgam", "The elastic modulus of high-copper amalgam is:", ["Lower than low-copper", "Higher, meaning more rigid and stiffer", "Similar to dentin", "Zero"], "B"),
+        Q(30, "Amalgam", "Delayed condensation leads to:", ["Better adaptation", "Removal of excess mercury", "Poor adaptation and decreased strength", "Increased working time"], "C"),
+        Q(31, "Amalgam", "Which type of amalgam alloy has the least dimensional change?", ["Lathe-cut low copper", "Spherical low copper", "High copper unicompositional", "Admixed high copper"], "C"),
+        Q(32, "Amalgam", "The gas responsible for excessive delayed expansion is:", ["Oxygen", "Hydrogen (H₂)", "Carbon dioxide", "Nitrogen"], "B"),
+        Q(33, "Amalgam", "What is the purpose of pre-carve burnishing?", ["To remove excess mercury", "To adapt amalgam to cavity margins", "To increase creep", "To delay setting"], "B"),
+        Q(34, "Amalgam", "Which alloy composition eliminates γ₂ in one step?", ["Admixed high copper", "Unicompositional high copper", "Conventional low copper", "Zinc-containing low copper"], "B"),
+        Q(35, "Amalgam", "Mercury vapor is most hazardous to:", ["Patients", "Dental staff", "Children only", "Elderly patients"], "B"),
+        Q(36, "Amalgam", "The setting reaction of low-copper amalgam produces approximately what percentage of unreacted γ?", ["10-15%", "27-30%", "50-60%", "70-80%"], "B"),
+        Q(37, "Amalgam", "Which of the following is an advantage of amalgam?", ["High tensile strength", "Self-sealing over time due to corrosion products", "Excellent aesthetics", "Low compressive strength"], "B"),
+        Q(38, "Amalgam", "A dull carver during carving can cause:", ["Smooth surface", "Stress, cracks, and mercury distribution issues", "Faster carving", "Less marginal ditching"], "B"),
+        Q(39, "Amalgam", "Which element is added to amalgam alloy to enhance mechanical properties?", ["Iron", "Palladium (Pd) and Indium (In)", "Cobalt", "Nickel"], "B"),
+        Q(40, "Amalgam", "The matrix phase in high-copper admixed amalgam is:", ["γ₂ only", "γ₁ matrix with possible η crystals", "Pure mercury", "Zinc phosphate"], "B"),
+        Q(41, "Amalgam", "What is the recommended remaining dentin thickness for no additional liner/base?", ["<0.5 mm", "1 mm", "≥2 mm", "4 mm"], "C"),
+        Q(42, "Amalgam", "Which instrument is used to carry amalgam into the cavity?", ["Explorer", "Amalgam carrier", "Burnisher", "Carver"], "B"),
+        Q(43, "Amalgam", "Spheroidal-shaped alloy particles provide:", ["Poor marginal integrity", "Good marginal integrity", "High mercury requirement", "Rough surface after carving"], "B"),
+        Q(44, "Amalgam", "The compressive strength of amalgam at 7 days is highest for:", ["Lathe-cut low copper", "Spherical low copper", "Unicompositional high copper", "Admixed high copper"], "C"),
+        Q(45, "Amalgam", "Which statement about thermal conductivity of amalgam is correct?", ["It is low, so no base needed", "It is high, requiring a protective base in deep cavities", "It is similar to composite", "It is zero"], "B"),
+        Q(46, "Amalgam", "What is the purpose of mulling?", ["To remove mercury", "To produce a more homogenous mix", "To carve the restoration", "To polish the amalgam"], "B"),
+        Q(47, "Amalgam", "Which phase is not present in high-copper unicompositional amalgam?", ["γ", "γ₁", "γ₂", "η"], "C"),
+        Q(48, "Amalgam", "The ADA permissible dimensional change for amalgam is:", ["± 100 μm/cm", "± 20 μm/cm", "± 5 μm/cm", "No change allowed"], "B"),
+        Q(49, "Amalgam", "Which of the following increases the risk of amalgam failure?", ["Low creep", "High corrosion resistance", "High creep and corrosion", "High compressive strength"], "C"),
+        Q(50, "Amalgam", "The reaction of mercury with silver-tin (γ) phase produces:", ["η + γ₂", "γ₁ + γ₂", "Only γ₁", "Only γ₂"], "B")
+    ];
+
+    // --- DOCUMENT 2: BASES AND LINERS (50 Questions) ---
+    const basesData = [
+        Q(51, "Bases and Liners", "What is the minimum recommended remaining dentin thickness (RDT) to protect the pulp without additional base?", ["0.5 mm", "1 mm", "2 mm", "3 mm"], "C"),
+        Q(52, "Bases and Liners", "A liner is defined as a:", ["Thick layer (2 mm) for mechanical support", "Thin protective layer (<1 mm) over exposed dentin", "Final restoration material", "Etching agent"], "B"),
+        Q(53, "Bases and Liners", "Which material stimulates reparative dentin formation?", ["Zinc oxide eugenol", "Cavity varnish", "Calcium hydroxide", "Zinc phosphate"], "C"),
+        Q(54, "Bases and Liners", "Cavity varnish is primarily used under:", ["Composite resin", "Glass ionomer cement", "Amalgam restorations", "Polycarboxylate cement"], "C"),
+        Q(55, "Bases and Liners", "Which base material has the best thermal insulating properties even at 0.25 mm thickness?", ["Zinc phosphate", "Zinc oxide eugenol", "Glass ionomer", "Calcium hydroxide"], "B"),
+        Q(56, "Bases and Liners", "The setting reaction of zinc oxide eugenol is:", ["Polymerization", "Chelation (zinc eugenolate formation)", "Acid-base reaction", "Light activation"], "B"),
+        Q(57, "Bases and Liners", "Glass ionomer cement (GIC) bonds to tooth structure via:", ["Micromechanical retention only", "Chemical adhesion to calcium in tooth", "Covalent bonding to mercury", "No bonding"], "B"),
+        Q(58, "Bases and Liners", "Which material is contraindicated under composite resin due to inhibition of polymerization?", ["Calcium hydroxide", "Glass ionomer", "Zinc oxide eugenol", "Polycarboxylate cement"], "C"),
+        Q(59, "Bases and Liners", "Theracal LC is a:", ["Light-cured calcium silicate liner", "Self-cured zinc phosphate", "Chemically cured varnish", "Mercury-based material"], "A"),
+        Q(60, "Bases and Liners", "What is the pH of calcium hydroxide?", ["3-4", "5-6", "7 (neutral)", "11-12.5 (highly alkaline)"], "D"),
+        Q(61, "Bases and Liners", "Biodentine's compressive strength after 24 hours is:", ["50 MPa", "100 MPa", "More than 200 MPa", "10 MPa"], "C"),
+        Q(62, "Bases and Liners", "Which material is moisture-activated and suitable for retrograde canal sealing?", ["Zinc phosphate", "MTA (Mineral Trioxide Aggregate)", "Cavity varnish", "Zinc oxide eugenol"], "B"),
+        Q(63, "Bases and Liners", "The main advantage of resin-modified glass ionomer (RMGI) over conventional GIC is:", ["Higher initial fluoride release", "Flexible working time and improved strength", "Lower cost", "No fluoride release"], "B"),
+        Q(64, "Bases and Liners", "Which liner is preferred for indirect pulp capping due to its resin content?", ["Calcium hydroxide only", "Theracal LC", "Zinc oxide eugenol", "Cavity varnish"], "B"),
+        Q(65, "Bases and Liners", "The remaining dentin thickness of 0.5 mm allows what percentage of toxic substance to reach pulp?", ["Minimal or nil", "10%", "25%", "50%"], "C"),
+        Q(66, "Bases and Liners", "Which material is NOT recommended as a base under amalgam in very deep cavities?", ["Glass ionomer", "Zinc phosphate", "Zinc oxide eugenol (alone without CaOH)", "RMGI"], "C"),
+        Q(67, "Bases and Liners", "Cavity varnish is soluble in:", ["Water and oral fluids", "Composite resin", "Mercury", "Glass ionomer liquid"], "A"),
+        Q(68, "Bases and Liners", "Which cement has the highest compressive strength among bases?", ["Zinc oxide eugenol", "Zinc phosphate", "Calcium hydroxide", "Cavity varnish"], "B"),
+        Q(69, "Bases and Liners", "A base is placed primarily for:", ["Aesthetics", "Mechanical support and thermal insulation", "Etching enamel", "Increasing mercury content"], "B"),
+        Q(70, "Bases and Liners", "Which material releases fluoride and has anticariogenic properties?", ["Zinc phosphate", "Glass ionomer cement", "Zinc oxide eugenol", "Cavity varnish"], "B"),
+        Q(71, "Bases and Liners", "The smear layer is removed by:", ["Cavity varnish", "Etching with phosphoric acid", "Zinc oxide eugenol", "Mercury"], "B"),
+        Q(72, "Bases and Liners", "Which liner has the highest pH and antibacterial properties?", ["Zinc oxide eugenol", "Calcium hydroxide", "Zinc phosphate", "Cavity varnish"], "B"),
+        Q(73, "Bases and Liners", "Polycarboxylate cement bonds chemically to:", ["Amalgam only", "Tooth structure and some alloys", "Composite resin only", "Mercury"], "B"),
+        Q(74, "Bases and Liners", "What is the main disadvantage of zinc phosphate cement?", ["High solubility", "Pulp irritation due to acidity", "No thermal insulation", "Too expensive"], "B"),
+        Q(75, "Bases and Liners", "Which material is used as a dentin substitute and has a setting time of 30 seconds in an amalgamator?", ["MTA", "Biodentine", "Zinc oxide eugenol", "Cavity varnish"], "B"),
+        Q(76, "Bases and Liners", "For RDT between 0.5-2 mm under amalgam, the best choice is:", ["No base", "Cement base + thin liner", "Only varnish", "Only bonding agent"], "B"),
+        Q(77, "Bases and Liners", "Which of the following is NOT a function of a base/liner?", ["Thermal protection", "Mechanical support", "Increasing polymerization shrinkage", "Pulp medication"], "C"),
+        Q(78, "Bases and Liners", "Zinc oxide eugenol has a(n) ________ effect on the pulp.", ["Irritating", "Palliative, sedative, and obtundent", "Necrotic", "No effect"], "B"),
+        Q(79, "Bases and Liners", "Which material requires a absolutely dry field?", ["MTA", "Calcium hydroxide", "Zinc phosphate (during mixing and placement)", "Biodentine"], "C"),
+        Q(80, "Bases and Liners", "The hybrid layer is formed by:", ["Amalgam condensation", "Resin impregnation into dentin", "Zinc phosphate setting", "Mercury reaction"], "B"),
+        Q(81, "Bases and Liners", "Which calcium silicate material allows immediate placement of permanent restoration in one sitting?", ["Conventional GIC", "Theracal LC", "Zinc oxide eugenol", "Cavity varnish"], "B"),
+        Q(82, "Bases and Liners", "MTA is indicated for:", ["Direct pulp capping and perforation repair", "As a final restoration in anterior teeth", "As a varnish", "Only for temporary fillings"], "A"),
+        Q(83, "Bases and Liners", "The main advantage of flowable composite as a liner is:", ["High filler content", "Low viscosity and high wettability", "High polymerization shrinkage", "Poor marginal adaptation"], "B"),
+        Q(84, "Bases and Liners", "Which base material has the shortest working time?", ["Glass ionomer", "Zinc polycarboxylate", "Zinc phosphate", "Calcium hydroxide"], "B"),
+        Q(85, "Bases and Liners", "Biodentine releases which ions to create an antibacterial environment?", ["Sodium and chlorine", "Calcium and hydroxyl (OH⁻)", "Mercury and silver", "Phosphate and fluoride"], "B"),
+        Q(86, "Bases and Liners", "Which material is NOT compatible with eugenol?", ["Amalgam", "Composite resin and glass ionomer", "Gold", "Stainless steel crown"], "B"),
+        Q(87, "Bases and Liners", "The ideal base material should have:", ["Low compressive strength", "High solubility", "Thermal and electrical insulating capacity", "No adhesion"], "C"),
+        Q(88, "Bases and Liners", "Which cement has a thixotropic property (thick, poor flow)?", ["Zinc phosphate", "Zinc polycarboxylate", "Glass ionomer", "Calcium hydroxide"], "B"),
+        Q(89, "Bases and Liners", "A dentin sealer differs from cavity varnish by:", ["Being soluble in oral fluids", "Penetrating dentinal tubules for long-term seal", "Having no effect on sensitivity", "Being used only under amalgam"], "B"),
+        Q(90, "Bases and Liners", "Which base is preferred in the sandwich technique?", ["Zinc oxide eugenol", "Glass ionomer cement", "Cavity varnish", "MTA"], "B"),
+        Q(91, "Bases and Liners", "The initial pH of polycarboxylate cement is approximately:", ["1.7 (rises rapidly to 3.4)", "7", "11", "13"], "A"),
+        Q(92, "Bases and Liners", "Which material is NOT recommended for direct pulp capping due to no dentin bridge formation?", ["MTA", "Calcium hydroxide", "Zinc oxide eugenol", "Biodentine"], "C"),
+        Q(93, "Bases and Liners", "The main function of a liner is:", ["Mechanical support", "Biological and therapeutic aims", "Increasing restoration bulk", "Aesthetics"], "B"),
+        Q(94, "Bases and Liners", "Which material has the highest initial fluoride release (first 24 hours burst)?", ["RMGI", "Conventional GIC", "Compomer", "Giomer"], "B"),
+        Q(95, "Bases and Liners", "Theracal LC should not be used for:", ["Indirect pulp capping", "Direct pulp capping (due to resin irritation)", "Under composite restorations", "As a base"], "B"),
+        Q(96, "Bases and Liners", "Which material forms apatite-like crystals at the tooth interface?", ["Zinc phosphate", "Biodentine", "Zinc oxide eugenol", "Cavity varnish"], "B"),
+        Q(97, "Bases and Liners", "The ideal remaining dentin thickness to avoid any additional protection is:", ["<0.5 mm", "0.5-1 mm", "1.5 mm", "≥2 mm"], "D"),
+        Q(98, "Bases and Liners", "Which base material is exothermic during setting?", ["Glass ionomer", "Zinc phosphate", "Calcium hydroxide", "Zinc oxide eugenol"], "B"),
+        Q(99, "Bases and Liners", "MTA sets in the presence of:", ["Absolute dryness", "Moisture", "Light", "Heat"], "B"),
+        Q(100, "Bases and Liners", "The main disadvantage of calcium hydroxide as a liner is:", ["High strength", "Low solubility", "Weak strength and solubility", "No antibacterial effect"], "C")
+    ];
+
+    // --- DOCUMENT 3: RESIN COMPOSITES (50 Questions) ---
+    const compositeData = [
+        Q(101, "Resin Composites", "Who introduced modern dental resin composites in 1966?", ["GV Black", "Dr. Rafael Bowen", "John Smith", "Pierre Fauchard"], "B"),
+        Q(102, "Resin Composites", "Which monomer is the backbone of most composite resin systems?", ["MMA", "BIS-GMA", "TEGDMA", "UDMA only"], "B"),
+        Q(103, "Resin Composites", "What is the purpose of adding TEGDMA to the resin matrix?", ["Increase viscosity", "Control viscosity and improve handling", "Decrease polymerization", "Increase filler content"], "B"),
+        Q(104, "Resin Composites", "The camphorquinone in visible light-cured composites acts as a(n):", ["Inhibitor", "Initiator (with activator)", "Filler", "Coloring agent"], "B"),
+        Q(105, "Resin Composites", "Polymerization shrinkage in composites can lead to:", ["Increased strength", "Gap formation and postoperative sensitivity", "Better aesthetics", "Reduced wear"], "B"),
+        Q(106, "Resin Composites", "Which filler particle size provides the smoothest surface?", ["Large fillers", "Microfill", "Coarse cut", "Macrofill"], "B"),
+        Q(107, "Resin Composites", "The coupling agent in composites is usually:", ["Phosphoric acid", "Silane", "Mercury", "Eugenol"], "B"),
+        Q(108, "Resin Composites", "Which composite type has the highest polymerization shrinkage?", ["Packable composite", "Flowable composite", "Hybrid composite", "Nanofilled composite"], "B"),
+        Q(109, "Resin Composites", "The C-factor is highest in which cavity class?", ["Class II and Class III", "Class I and Class V", "Class IV only", "Class VI"], "B"),
+        Q(110, "Resin Composites", "What is the recommended thickness for each increment of composite during incremental placement?", ["3-4 mm", "1-1.5 mm", "5 mm", "0.1 mm"], "B"),
+        Q(111, "Resin Composites", "Which composite has handling properties similar to amalgam?", ["Flowable composite", "Packable composite", "Microfilled composite", "Ormocer"], "B"),
+        Q(112, "Resin Composites", "The main advantage of silorane-based composite is:", ["High water uptake", "Reduced polymerization shrinkage (cationic ring-opening)", "Low cost", "No bonding required"], "B"),
+        Q(113, "Resin Composites", "Which of the following is a compomer?", ["Composite + glass ionomer", "Amalgam + composite", "Ceramic + composite", "Pure resin"], "A"),
+        Q(114, "Resin Composites", "Giomer contains pre-reacted glass particles with:", ["Polyacid before mixing", "Mercury", "Eugenol", "Zinc oxide"], "A"),
+        Q(115, "Resin Composites", "ORMOCER has an inorganic backbone of:", ["Carbon", "Silicon dioxide (SiO₂)", "Mercury", "Calcium hydroxide"], "B"),
+        Q(116, "Resin Composites", "Which antibacterial monomer chemically bonds to resin matrix without release?", ["Chlorhexidine", "MDPB", "Silver nanoparticles", "Fluoride"], "B"),
+        Q(117, "Resin Composites", "Smart composites release ions when:", ["pH drops (acidic environment)", "pH rises", "Temperature increases", "Under light"], "A"),
+        Q(118, "Resin Composites", "Etching enamel with 37% phosphoric acid should last:", ["5 seconds", "15 seconds", "30 seconds", "60 seconds"], "C"),
+        Q(119, "Resin Composites", "Over-drying of etched dentin causes:", ["Better bonding", "Collapse of collagen fibrils", "Increased hybrid layer thickness", "Higher fluoride release"], "B"),
+        Q(120, "Resin Composites", "The hybrid layer is composed of:", ["Amalgam and tooth", "Resin, collagen, and hydroxyapatite", "Glass ionomer and dentin", "Mercury and silver"], "B"),
+        Q(121, "Resin Composites", "Which curing mode reduces polymerization stress by gradual increase in intensity?", ["Conventional curing", "Soft-start curing", "Ramping curing", "No curing"], "C"),
+        Q(122, "Resin Composites", "The refractive index of methacrylates is approximately:", ["1.1", "1.3 (close to tooth)", "2.0", "0.5"], "B"),
+        Q(123, "Resin Composites", "Which filler makes composite radiopaque?", ["Silica", "Barium glass", "Quartz", "Diamond"], "B"),
+        Q(124, "Resin Composites", "Polymerization shrinkage direction in light-cured composites is:", ["Toward the center", "Toward the light source", "Away from light", "Random"], "B"),
+        Q(125, "Resin Composites", "What percentage of monomer remains unreacted in bulk composite after curing?", ["0%", "5%", "25%", "75%"], "C"),
+        Q(126, "Resin Composites", "Which composite has the highest wear resistance?", ["Microfilled", "Flowable", "Packable (high filler load)", "Unfilled resin"], "C"),
+        Q(127, "Resin Composites", "The main disadvantage of microfilled composites is:", ["Smooth surface", "Low filler content leading to higher creep", "High radiopacity", "Low polymerization shrinkage"], "B"),
+        Q(128, "Resin Composites", "Which of the following is NOT an indication for composite resin?", ["Class III cavity", "Veneers", "When moisture isolation is difficult", "Class I cavity"], "C"),
+        Q(129, "Resin Composites", "The role of inhibitors (e.g., BHT) in composite is to:", ["Speed up polymerization", "Prevent spontaneous polymerization and extend shelf life", "Increase viscosity", "Add color"], "B"),
+        Q(130, "Resin Composites", "Darker shades of composite require:", ["Less curing time", "More curing time and thinner layers", "No curing", "Higher mercury content"], "B"),
+        Q(131, "Resin Composites", "Which composite type has the lowest polymerization shrinkage among resin-based materials?", ["Flowable", "ORMOCER", "Conventional hybrid", "Microfilled"], "B"),
+        Q(132, "Resin Composites", "Self-healing composites contain:", ["Mercury", "Resin-filled microcapsules that release upon cracking", "Glass ionomer powder", "Zinc oxide"], "B"),
+        Q(133, "Resin Composites", "The optimal distance between light curing tip and composite is:", ["5 cm", "1 mm", "10 mm", "No distance needed"], "B"),
+        Q(134, "Resin Composites", "Which bonding agent generation is associated with wet bonding technique?", ["First generation", "Fourth and fifth generations (etch-and-rinse)", "No generation", "Amalgam bonding"], "B"),
+        Q(135, "Resin Composites", "The main cause of nanoleakage is:", ["Incomplete polymerization of primer or incomplete resin infiltration", "High filler content", "Over-etching", "Too much mercury"], "A"),
+        Q(136, "Resin Composites", "Which material is contraindicated as a liner under composite due to eugenol?", ["Calcium hydroxide", "Zinc oxide eugenol", "Glass ionomer", "Flowable composite"], "B"),
+        Q(137, "Resin Composites", "The coefficient of thermal expansion of composite is approximately:", ["Same as tooth", "3 times that of tooth", "10 times that of tooth", "Zero"], "B"),
+        Q(138, "Resin Composites", "What is the purpose of applying primer?", ["To etch enamel", "To increase surface wettability and penetrate collagen", "To polymerize composite", "To remove caries"], "B"),
+        Q(139, "Resin Composites", "Which matrix system allows guided polymerization toward the gingival margin?", ["Metal matrix", "Light-transmitting wedges", "No matrix", "Copper band"], "B"),
+        Q(140, "Resin Composites", "Finishing of composite should be done with:", ["High-speed diamond bur only", "12-bladed carbide burs and diamond stones of descending grits", "Amalgam carver", "Explorer only"], "B"),
+        Q(141, "Resin Composites", "The main advantage of bulk-fill composites is:", ["Higher cost", "Placement in 4-5 mm increments with adequate cure", "Lower strength", "No polymerization shrinkage"], "B"),
+        Q(142, "Resin Composites", "Which monomer is more hydrophobic and reduces water uptake?", ["Bis-GMA", "UDMA", "TEGDMA", "MMA"], "B"),
+        Q(143, "Resin Composites", "The clinical appearance of etched enamel is:", ["Shiny and smooth", "Chalky white", "Yellow", "Dark brown"], "B"),
+        Q(144, "Resin Composites", "Which of the following increases the degree of conversion?", ["Cold temperature", "Dark shade", "Adequate light intensity and perpendicular angle", "Thick increments"], "C"),
+        Q(145, "Resin Composites", "The main function of fillers is to:", ["Increase polymerization shrinkage", "Reduce wear and decrease shrinkage", "Increase water sorption", "Decrease radiopacity"], "B"),
+        Q(146, "Resin Composites", "Which composite type has the highest modulus of elasticity (stiffness)?", ["Microfilled", "Packable/highly filled", "Flowable", "Unfilled"], "B"),
+        Q(147, "Resin Composites", "The solvent in cavity varnish is:", ["Water", "Ether, acetone, or chloroform", "Mercury", "Eugenol"], "B"),
+        Q(148, "Resin Composites", "Which material is a polyacid-modified composite resin?", ["Giomer", "Compomer", "Ormocer", "Silorane"], "B"),
+        Q(149, "Resin Composites", "The wavelength for visible light curing is:", ["100-200 nm", "400-500 nm", "700-800 nm", "1000 nm"], "B"),
+        Q(150, "Resin Composites", "Which of the following is NOT an advantage of composite resin?", ["Esthetically acceptable", "Repairable", "Technique insensitive", "Bonds to tooth structure"], "C")
+    ];
+
+    // Combine all data
+    const allQuestions = [...amalgamData, ...basesData, ...compositeData];
+
+    // 2. State Management Variables
+    let currentMode = ''; 
+    let quizQuestions = []; // The actual array being used (might be shuffled)
+    let currentIndex = 0;
+    let score = 0;
+    let userAnswers = {}; // Map: { qId: choiceIndex }
+    let timerInterval;
+    let timeLeft = 30;
+    const TIME_LIMIT = 30;
+
+    const STORAGE_KEY = 'operativeBoss_v2';
+
+    /* ================= STORAGE FUNCTIONS ================= */
+
+    function loadSavedState(mode) {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const allData = JSON.parse(raw);
+        return allData[mode] || null;
+    }
+
+    function saveCurrentState() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        let allData = raw ? JSON.parse(raw) : {};
+
+        allData[currentMode] = {
+            index: currentIndex,
+            score: score,
+            answers: userAnswers,
+            // Save the specific question array if it's grand exam (to preserve shuffle order)
+            questions: (currentMode === 'grand') ? quizQuestions : null 
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+        updateHomeBadges();
+    }
+
+    function clearState(mode) {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            let allData = JSON.parse(raw);
+            delete allData[mode];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+        }
+        updateHomeBadges();
+    }
+
+    /* ================= CORE LOGIC ================= */
+
+    function updateHomeBadges() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const data = raw ? JSON.parse(raw) : {};
+        
+        ['lec1', 'lec2', 'lec3', 'grand'].forEach(m => {
+            const card = document.getElementById(`card-${m}`);
+            if (data[m]) card.classList.add('in-progress');
+            else card.classList.remove('in-progress');
+        });
+    }
+
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function startQuiz(mode) {
+        currentMode = mode;
+        
+        // Check for saved state
+        const saved = loadSavedState(mode);
+        let isResuming = false;
+
+        if (saved) {
+            isResuming = true;
+            currentIndex = saved.index;
+            score = saved.score;
+            userAnswers = saved.answers || {};
+            
+            if (saved.questions) {
+                quizQuestions = saved.questions;
+            } else {
+                setupQuestions(mode);
+            }
+        } else {
+            currentIndex = 0;
+            score = 0;
+            userAnswers = {};
+            setupQuestions(mode);
+        }
+
+        // UI Setup
+        if (mode === 'lec1') document.getElementById('mode-badge').textContent = "Lecture 1: Amalgam";
+        else if (mode === 'lec2') document.getElementById('mode-badge').textContent = "Lecture 2: Bases & Liners";
+        else if (mode === 'lec3') document.getElementById('mode-badge').textContent = "Lecture 3: Resin Composites";
+        else if (mode === 'grand') document.getElementById('mode-badge').textContent = "THE GIANT EXAM";
+
+        switchScreen('quiz-screen');
+        loadQuestion();
+    }
+
+    function setupQuestions(mode) {
+        // --- LOGIC: Filter by TOPIC exactly as named in data ---
+        if (mode === 'lec1') {
+            quizQuestions = allQuestions.filter(q => q.topic === "Amalgam");
+        } else if (mode === 'lec2') {
+            quizQuestions = allQuestions.filter(q => q.topic === "Bases and Liners");
+        } else if (mode === 'lec3') {
+            quizQuestions = allQuestions.filter(q => q.topic === "Resin Composites");
+        } else if (mode === 'grand') {
+            quizQuestions = shuffle([...allQuestions]);
+        }
+        
+        // Safety Check
+        if(quizQuestions.length === 0) {
+            alert("Error: No questions found for this topic!");
+        }
+    }
+
+    function loadQuestion() {
+        const q = quizQuestions[currentIndex];
+        const savedChoice = userAnswers[q.id]; 
+        
+        timeLeft = TIME_LIMIT;
+        clearInterval(timerInterval);
+        updateTimerDisplay();
+
+        document.getElementById('q-text').textContent = `${currentIndex + 1}. ${q.q}`;
+        document.getElementById('progress-text').textContent = `Question ${currentIndex + 1} of ${quizQuestions.length}`;
+        document.getElementById('score-display').textContent = `Score: ${score}`;
+        
+        document.getElementById('prev-btn').disabled = (currentIndex === 0);
+        const nextBtn = document.getElementById('next-btn');
+        nextBtn.disabled = false; 
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt;
+            
+            if (savedChoice !== undefined) {
+                btn.classList.add('disabled');
+                if (index === q.answer) btn.classList.add('correct'); 
+                if (index === savedChoice && savedChoice !== q.answer) btn.classList.add('wrong'); 
+                
+                nextBtn.disabled = false;
+                document.getElementById('timer-bar').style.width = '100%';
+                document.getElementById('timer-bar').classList.remove('warning');
+
+            } else {
+                btn.onclick = () => handleAnswer(index, btn);
+            }
+            
+            container.appendChild(btn);
+        });
+
+        if (savedChoice === undefined) {
+            timerInterval = setInterval(timerTick, 1000);
+            document.getElementById('next-btn').disabled = true; 
+        }
+    }
+
+    function timerTick() {
+        timeLeft--;
+        updateTimerDisplay();
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            handleTimeOut();
+        }
+    }
+
+    function updateTimerDisplay() {
+        const bar = document.getElementById('timer-bar');
+        const percentage = (timeLeft / TIME_LIMIT) * 100;
+        bar.style.width = percentage + "%";
+        if (timeLeft <= 5) bar.classList.add('warning');
+        else bar.classList.remove('warning');
+    }
+
+    function handleAnswer(selectedIndex, btnElement) {
+        if (userAnswers[quizQuestions[currentIndex].id] !== undefined) return;
+
+        clearInterval(timerInterval);
+        const q = quizQuestions[currentIndex];
+        const isCorrect = (selectedIndex === q.answer);
+
+        userAnswers[q.id] = selectedIndex;
+        if (isCorrect) score++;
+        
+        saveCurrentState();
+
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(b => b.classList.add('disabled'));
+
+        if (isCorrect) {
+            btnElement.classList.add('correct');
+        } else {
+            btnElement.classList.add('wrong');
+            buttons[q.answer].classList.add('correct');
+            document.querySelector('.quiz-card').classList.add('shake-anim');
+            setTimeout(() => document.querySelector('.quiz-card').classList.remove('shake-anim'), 400);
+        }
+
+        document.getElementById('score-display').textContent = `Score: ${score}`;
+        document.getElementById('next-btn').disabled = false;
+
+        if (currentIndex < quizQuestions.length - 1) {
+            setTimeout(() => nextQuestion(), 1500);
+        } else {
+            document.getElementById('next-btn').textContent = "Finish";
+        }
+    }
+
+    function handleTimeOut() {
+        const q = quizQuestions[currentIndex];
+        if (userAnswers[q.id] === undefined) {
+            userAnswers[q.id] = -1; 
+            saveCurrentState();
+
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(b => b.classList.add('disabled'));
+            buttons[q.answer].classList.add('correct'); 
+            
+            document.getElementById('next-btn').disabled = false;
+
+            if (currentIndex < quizQuestions.length - 1) {
+                setTimeout(() => nextQuestion(), 1500);
+            } else {
+                document.getElementById('next-btn').textContent = "Finish";
+            }
+        }
+    }
+
+    function nextQuestion() {
+        if (currentIndex < quizQuestions.length - 1) {
+            currentIndex++;
+            saveCurrentState(); 
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            saveCurrentState(); 
+            loadQuestion();
+        }
+    }
+
+    function showResults() {
+        switchScreen('result-screen');
+        const total = quizQuestions.length;
+        const percent = Math.round((score / total) * 100);
+        
+        document.getElementById('final-score').textContent = `${percent}%`;
+        
+        let msg = "";
+        if(percent >= 90) msg = "LEGENDARY! 🏆";
+        else if(percent >= 75) msg = "Great Job! 🌟";
+        else if(percent >= 50) msg = "Good, but study more. 📚";
+        else msg = "Keep Practicing! 💪";
+        
+        document.getElementById('result-msg').textContent = msg;
+        
+        clearState(currentMode);
+    }
+
+    function goHome() {
+        switchScreen('home-screen');
+        updateHomeBadges();
+    }
+
+    updateHomeBadges();
+
+</script>
+</body>
+</html>
